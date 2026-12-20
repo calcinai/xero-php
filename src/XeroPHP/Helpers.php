@@ -274,6 +274,10 @@ class Helpers
             return self::DEFAULT_VERSION;
         }
 
-        return \Composer\InstalledVersions::getPrettyVersion(self::PACKAGE_NAME);
+        try {
+            return \Composer\InstalledVersions::getPrettyVersion(self::PACKAGE_NAME);
+        } catch (\OutOfBoundsException $exception) {
+            return self::DEFAULT_VERSION;
+        }
     }
 }
