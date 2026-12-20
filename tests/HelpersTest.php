@@ -37,4 +37,16 @@ class HelpersTest extends \PHPUnit_Framework_TestCase
         $this->assertSame('B', $arr['Thing']['Item']);
         $this->assertSame('', $arr['Thing']['C']);
     }
+
+    public function testGetPackageVersionFallsBackWhenComposerDoesNotKnowPackage()
+    {
+        $helpers = dirname(__DIR__).'/src/XeroPHP/Helpers.php';
+        $script = 'namespace Composer { class InstalledVersions { public static function getPrettyVersion($name) { throw new \\OutOfBoundsException($name); } } } '
+            .'namespace { require '.var_export($helpers, true).'; echo \\XeroPHP\\Helpers::getPackageVersion(); }';
+
+        exec(escapeshellarg(PHP_BINARY).' -r '.escapeshellarg($script), $output, $exitCode);
+
+        $this->assertSame(0, $exitCode);
+        $this->assertSame(Helpers::DEFAULT_VERSION, implode("\n", $output));
+    }
 }
